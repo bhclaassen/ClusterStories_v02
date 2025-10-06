@@ -68,11 +68,55 @@ source("R/fcn_describeClusters.R")
 
 
 # Load data ---------------------------------------------------------------
-
+# save(NewYorkCityBoroughs, file = "Data/NewYorkCityBoroughsData_withClusters.Rda")
+load("Data/NewYorkCityBoroughsData_withClusters.Rda")
+head(NewYorkCityBoroughs)
 
 # Run functions -----------------------------------------------------------
+clusterStory <- describeClusters(
+  clusterData = NewYorkCityBoroughs # Your data set
+  , uniqueID = "CensusBlockGroup" # A column of unique IDs for each row/observation
+  , clusterSolutions = c( # A list columns containing the group IDs
+      "BoroughName"
+      ,"ExampleClusteringID_k=4"
+      , "ExampleClusteringID_k=5"
+      , "ExampleClusteringID_k=7"
+    )
+  , dataColumns = c( # A list of columns containing the data to examine
+    "PopulationDensity"
+    , "DroveToWork_percent"
+    , "BachelorsDegreeOrHigher_percent"
+    , "MarriedHouseholds_percent"
+    , "MedianAge"
+    , "MedianHouseholdIncome"
+    , "HouseholdsInPoverty_percent"
+    , "FamilyHouseholdsInPoverty_percent"
+    , "RepublicanVoters_percent"
+    , "DemocraticVoters_percent"
+    , "OtherVoters_percent"
+  )
+  , includeClusterFitMetrics = TRUE
+  , clusterDistances = dist(
+    NewYorkCityBoroughs %>% select(
+      PopulationDensity
+      , DroveToWork_percent
+      , BachelorsDegreeOrHigher_percent
+      , MarriedHouseholds_percent
+      , MedianAge
+      , MedianHouseholdIncome
+      , HouseholdsInPoverty_percent
+      , FamilyHouseholdsInPoverty_percent
+      , RepublicanVoters_percent
+      , DemocraticVoters_percent
+      , OtherVoters_percent
+    )
+  )
+  , outputPath = "/Users/benclaassen/Documents/_Workshop/_CodeUtilities/Statistics/ClusterStoriesPackage/Test output"
+)
+
 
 # Examine a single observation --------------------------------------------
+clusterStory
 # Examine multiple observations -------------------------------------------
 
 # Compare a pair of cluster IDs -------------------------------------------

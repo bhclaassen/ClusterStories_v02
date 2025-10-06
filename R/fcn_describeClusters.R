@@ -6,7 +6,7 @@
 # Updated: 2025-10-06
 # -------------------------------------------------------------------------
 
-describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumns, exportOutput = TRUE, exportDecimalPlaces = 3, exportPositiveNegativeSignificanceColors = c("#33F5B7", "#FCB099"), includeClusterFitMetrics = FALSE, clusterDistances = "", clusterFitMetrics = c("within.cluster.ss", "avg.silwidth", "ch", "wb.ratio"), clusterSolutionsToFitMetricsOn = "", includeClusterDescriptions = TRUE, includeDistributionPlots = TRUE, includeRadarPlots = FALSE, plotQuietly = FALSE)
+describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumns, exportOutput = TRUE, outputPath = "", exportDecimalPlaces = 3, exportPositiveNegativeSignificanceColors = c("#33F5B7", "#FCB099"), includeClusterFitMetrics = FALSE, clusterDistances = "", clusterFitMetrics = c("within.cluster.ss", "avg.silwidth", "ch", "wb.ratio"), clusterSolutionsToFitMetricsOn = "", includeClusterDescriptions = TRUE, includeDistributionPlots = TRUE, includeRadarPlots = FALSE, plotQuietly = FALSE)
 {
   ## LIBRARY REQUIREMENTS ##
   # - {tidyverse} for general use
@@ -548,7 +548,7 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
     # If exporting output, add cluster descriptions to excel file from within the [includeClusterDescriptions] call
     if(exportOutput)
     {
-
+      print("Exporting...")
       ## ADD CLUSTER SIZES TAB ##
 
       # Create cluster sizes workbook
@@ -1182,15 +1182,44 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
   # EXPORT IF REQUESTED
   if(exportOutput)
   {
-    print("Exporting Excel file to current working directory:")
-    print(getwd())
-
     # Set timestamp for file name
     tmp_timestamp <- gsub(":", "-", Sys.time())
     tmp_timestamp <- gsub(" ", "_", tmp_timestamp)
     tmp_timestamp <- gsub("\\.[0-9]+", "", tmp_timestamp)
+
+    print("Exporting Excel file to current working directory:")
+
+    ## Use [outputPath] if passed, else use 'getwd()'
+    if(outputPath != "" & dir.exists(outputPath))
+    {
+
+      # Add '/' after [outputPath] if it doesn't exist
+      if(substr(outputPath, nchar(outputPath), nchar(outputPath)) != "/")
+      {
+        outputPath <- paste0(outputPath, "/")
+      }
+
+      print(outputPath)
+
+      fileOutputPath <- paste0(outputPath, "Cluster Descriptions ", tmp_timestamp, ".xlsx")
+
+    } else
+    {
+      # If an [outputPath] was given but does not exist, use current working directory as a default and let user know
+      if(outputPath != "")
+      {
+        print("NOTE: [outputPath] not found")
+      }
+
+      # Print working directory
+      print(getwd())
+      fileOutputPath <- paste0("Cluster Descriptions ", tmp_timestamp, ".xlsx")
+
+    }
+
     # Export excel file
-    saveWorkbook(tmp_wb, paste0("Cluster Descriptions ", tmp_timestamp, ".xlsx"), TRUE)
+    saveWorkbook(tmp_wb, fileOutputPath, TRUE)
+
   }
 
   # Concatenate and return cluster info

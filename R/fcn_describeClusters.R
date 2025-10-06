@@ -619,6 +619,10 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
       # If there is more than one solution included, create crosswalk tables (these use a confusion matrix format)
       if(dim(tmp_clusterCountsTable)[1] > 1)
       {
+        # Freeze frame so the tables are always visible
+        freezePane(tmp_wb, "Cluster Sizes", firstActiveRow = (tmp_countTable_startRow + nrow(tmp_clusterNames) + 2)) # The first active row is (tmp_countTable_startRow+n+1), OR [tmp_countTable_startRow] rows for above table headers + n solutions + 2 for spacing
+
+
         # Add cluster cross-walk tables
         tmp_crosswalkStartRow <- tmp_countTable_startRow + dim(tmp_clusterCountsTable)[1] + 5
         tmp_crosswalkStartCol <- 2

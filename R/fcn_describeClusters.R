@@ -325,6 +325,8 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
     tmp_style_pctZeroOne <- createStyle(numFmt="0%")
     tmp_style_bold <- createStyle(textDecoration = "Bold")
     tmp_style_boldAndCenter <- createStyle(textDecoration = "Bold", halign = "Center")
+    tmp_style_italicAndCenter <- createStyle(textDecoration = "Italic", halign = "Center")
+    tmp_style_grayText <- createStyle(fontColour = "#777777")
 
     # Create green shade styles for crosswalk tables
     # tmp_style_greenShade_1 <- createStyle(fgFill = "#ffffff") # Green shading for [0%, 20%)
@@ -557,7 +559,7 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
         , length(clusterSolutions) # Rows: number of cluster solutions
         , max(sapply(clusterData %>% select(all_of(clusterSolutions)), FUN = function(x) {length(unique(x))}), na.rm = T) # Cols: [max number of clusters number across all solutions]
         # , (max(clusterData %>% select(all_of(clusterSolutions))) - min(clusterData %>% select(all_of(clusterSolutions))) + 1) )  # Rows: number of cluster solutions; Cols: [max number of clusters number across all solutions] - [min number of clusters across all solutions] + 1
-        ))
+      ))
 
       # Assign names
       names(tmp_clusterCountsTable) <- paste0( "Cluster ", 1:dim(tmp_clusterCountsTable)[2])
@@ -622,7 +624,6 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
         # Freeze frame so the tables are always visible
         freezePane(tmp_wb, "Cluster Sizes", firstActiveRow = (tmp_countTable_startRow + nrow(tmp_clusterNames) + 2)) # The first active row is (tmp_countTable_startRow+n+1), OR [tmp_countTable_startRow] rows for above table headers + n solutions + 2 for spacing
 
-
         # Add cluster cross-walk tables
         tmp_crosswalkStartRow <- tmp_countTable_startRow + dim(tmp_clusterCountsTable)[1] + 5
         tmp_crosswalkStartCol <- 2
@@ -636,25 +637,35 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
         tmp_crosswalkStartRow <- tmp_crosswalkStartRow + 3
 
         # Iterate across all combinations of solutions
-        for(tmp_crosswalkSolution_1 in 1:length(clusterSolutions))
+        ## Write three tables
+        ##   (1) Counts
+        ##   (2) Percents along rows
+        ##   (3) Percents along cols
+        for(tmp_crosswalkSolution_1 in 1:length(clusterSolutions)) # Set first solution in pair
         {
+          # tmp_crosswalkSolution_1 = 1 # DELETE
+
           # Set number of clusters in solution #1
           tmp_lengthCrosswalkSolution_1 <- length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_1]]))
 
-          for(tmp_crosswalkSolution_2 in 1:length(clusterSolutions))
+
+          for(tmp_crosswalkSolution_2 in 1:length(clusterSolutions)) # Set second solution in pair
           {
 
-            if(tmp_crosswalkSolution_1 != tmp_crosswalkSolution_2)
+            # tmp_crosswalkSolution_2 = 2 # DELETE
+
+            if(tmp_crosswalkSolution_1 != tmp_crosswalkSolution_2) # Ignore pair if solutions match
             {
               # Set number of clusters in solution #2
               tmp_lengthCrosswalkSolution_2 <- length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_2]]))
 
-              # Write cluster solution names and directional-read arrows for current table
-              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_1], startRow = (tmp_crosswalkStartRow+1), startCol = (tmp_crosswalkStartCol-1)) # Cluster solution name for [tmp_crosswalkSolution_1]
-              # writeFormula(tmp_wb, "Cluster Sizes", x="UNICHAR(8595)", startRow = (tmp_crosswalkStartRow+2), startCol = (tmp_crosswalkStartCol-1)) # Cluster solution read-arrow for [tmp_crosswalkSolution_1] (In excel: UNICHAR(8595))
-              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_2], startRow = (tmp_crosswalkStartRow-1), startCol = (tmp_crosswalkStartCol+1)) # Cluster solution name for [tmp_crosswalkSolution_2]
-              # writeFormula(tmp_wb, "Cluster Sizes", x="UNICHAR(8594)", startRow = (tmp_crosswalkStartRow-1), startCol = (tmp_crosswalkStartCol+2)) # Cluster solution read-arrow for [tmp_crosswalkSolution_2] (In excel: UNICHAR(8594))
 
+              # -----------------------------------------------------------
+              ## TABLE 1 - Counts -----------------------------------------
+
+              # Write cluster solution names
+              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_1], startRow = (tmp_crosswalkStartRow+1), startCol = (tmp_crosswalkStartCol-1)) # Cluster solution name for [tmp_crosswalkSolution_1]
+              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_2], startRow = (tmp_crosswalkStartRow-1), startCol = (tmp_crosswalkStartCol+1)) # Cluster solution name for [tmp_crosswalkSolution_2]
 
               # Format cluster solution names
               addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_bold, rows = (tmp_crosswalkStartRow+1), cols = (tmp_crosswalkStartCol-1))
@@ -662,22 +673,133 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
 
               # print(paste0(clusterSolutions[tmp_crosswalkSolution_1], ",", clusterSolutions[tmp_crosswalkSolution_2]))
 
-              # Create proportions table of cluster crosswalk table
-              tmp_crosswalkTable <- proportions(
-                  table(
-                    clusterData[,clusterSolutions[tmp_crosswalkSolution_1]]
-                    , clusterData[,clusterSolutions[tmp_crosswalkSolution_2]]
-                  )
-                  , margin = 1
+              # Create count table of cluster crosswalk
+              tmp_crosswalkTable_1_counts <- table(
+                  clusterData[,clusterSolutions[tmp_crosswalkSolution_1]]
+                  , clusterData[,clusterSolutions[tmp_crosswalkSolution_2]]
                 )
-              # print(tmp_crosswalkTable)
+              # print(tmp_crosswalkTable_1_counts)
 
-              # Write crosswalk table
-              writeData(tmp_wb, "Cluster Sizes", tmp_crosswalkTable, startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
+              # Write crosswalk table for counts
+              writeData(tmp_wb, "Cluster Sizes", tmp_crosswalkTable_1_counts, startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
 
               # Format cluster names
               addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = c((tmp_crosswalkStartRow+1):(tmp_crosswalkStartRow+1+tmp_lengthCrosswalkSolution_1-1)), cols = tmp_crosswalkStartCol) # Row names
               addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = tmp_crosswalkStartRow, cols = c((tmp_crosswalkStartCol+1):(tmp_crosswalkStartCol+1+tmp_lengthCrosswalkSolution_2-1))) # Column names
+
+
+              # Write and format title for count crosswalk table
+              writeData(tmp_wb, "Cluster Sizes", "Counts", startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_italicAndCenter, rows = tmp_crosswalkStartRow, cols = tmp_crosswalkStartCol)
+
+
+              # Format counts table
+              # For count formatting
+              #   - All as integers with commas
+              #   - If 0, color gray
+              # For background, color in 5 shades from white to green
+              for(tmp_rowI in 1:tmp_lengthCrosswalkSolution_1)
+              {
+                # Give adjustment within spreadsheet to start at table top-left corner
+                tmp_rowI_countTable <- tmp_rowI + tmp_crosswalkStartRow
+
+                for(tmp_colJ in 1:tmp_lengthCrosswalkSolution_2)
+                {
+                  # Give adjustment within spreadsheet to start at table top-left corner
+                  tmp_colJ_countTable <- tmp_colJ + tmp_crosswalkStartCol
+
+                  # print(paste0(tmp_rowI_countTable, ",", tmp_colJ_countTable))
+
+                  # Add commas thousands
+                  addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_count, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable)
+
+                  # Color text gray if zero obs present
+                  if(tmp_crosswalkTable_1_counts[tmp_rowI,tmp_colJ] == 0)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_grayText, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable)
+                  }
+
+
+                  # Color tables with background spectrum white:green for [0,1] proportion of highest count
+                  tmp_maxCountTableValue <- max(tmp_crosswalkTable_1_counts)
+
+                  if(tmp_crosswalkTable_1_counts[tmp_rowI,tmp_colJ] <= (0.2 * tmp_maxCountTableValue))
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_1, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_1_counts[tmp_rowI,tmp_colJ] <= (0.4 * tmp_maxCountTableValue))
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_2, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_1_counts[tmp_rowI,tmp_colJ] <= (0.6 * tmp_maxCountTableValue))
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_3, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_1_counts[tmp_rowI,tmp_colJ] <= (0.8 * tmp_maxCountTableValue))
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_4, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_1_counts[tmp_rowI,tmp_colJ] <= (1 * tmp_maxCountTableValue))
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_5, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable, stack = TRUE)
+                  } else
+                  {
+                    print(paste0("NOTE: Non-numeric value in 'Cluster Sizes' tab at row/col [", tmp_rowI_countTable, ",", tmp_colJ_countTable, "]"))
+                  }
+                }
+              }
+
+              # Iterate row anchor for current solutions specified by [tmp_crosswalkSolution_1]
+              tmp_crosswalkStartCol <- tmp_crosswalkStartCol + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_2]])) + 3 # Add 3 for spacing
+
+
+              # -----------------------------------------------------------
+              ## TABLE 2 - Row Percents -----------------------------------
+
+              # Write cluster solution names
+              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_1], startRow = (tmp_crosswalkStartRow+1), startCol = (tmp_crosswalkStartCol-1)) # Cluster solution name for [tmp_crosswalkSolution_1]
+              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_2], startRow = (tmp_crosswalkStartRow-1), startCol = (tmp_crosswalkStartCol+1)) # Cluster solution name for [tmp_crosswalkSolution_2]
+
+              # Format cluster solution names
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_bold, rows = (tmp_crosswalkStartRow+1), cols = (tmp_crosswalkStartCol-1))
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_bold, rows = (tmp_crosswalkStartRow-1), cols = (tmp_crosswalkStartCol+1))
+
+              # print(paste0(clusterSolutions[tmp_crosswalkSolution_1], ",", clusterSolutions[tmp_crosswalkSolution_2]))
+
+
+              # Create proportions table of cluster crosswalk table
+              tmp_crosswalkTable_2_rowSums <- proportions(
+                table(
+                  clusterData[,clusterSolutions[tmp_crosswalkSolution_1]]
+                  , clusterData[,clusterSolutions[tmp_crosswalkSolution_2]]
+                )
+                , margin = 1
+              )
+
+
+              # Create totals column for row sums
+              tmp_crosswalkTable_2_rowSums_rowTotals <- as.data.frame(rowSums(tmp_crosswalkTable_2_rowSums),,1)
+              names(tmp_crosswalkTable_2_rowSums_rowTotals) <- 'Total'
+
+
+              # print(tmp_crosswalkTable_2_rowSums)
+              # print(rowSums(tmp_crosswalkTable_2_rowSums))
+              # print(tmp_crosswalkTable_2_rowSums_rowTotals)
+
+
+              # Write crosswalk table for percents
+              writeData(tmp_wb, "Cluster Sizes", tmp_crosswalkTable_2_rowSums, startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
+              # Write crosswalk row totals
+              writeData(tmp_wb, "Cluster Sizes", tmp_crosswalkTable_2_rowSums_rowTotals, startRow = tmp_crosswalkStartRow, startCol = (tmp_crosswalkStartCol + ncol(tmp_crosswalkTable_2_rowSums) + 1))
+
+
+              # Format cluster names
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = c((tmp_crosswalkStartRow+1):(tmp_crosswalkStartRow+1+tmp_lengthCrosswalkSolution_1-1)), cols = tmp_crosswalkStartCol) # Row names
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = tmp_crosswalkStartRow, cols = c((tmp_crosswalkStartCol+1):(tmp_crosswalkStartCol+1+tmp_lengthCrosswalkSolution_2-1))) # Column names
+
+
+              # Write and format title for count crosswalk table
+              writeData(tmp_wb, "Cluster Sizes", "Rows (%)", startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_italicAndCenter, rows = tmp_crosswalkStartRow, cols = tmp_crosswalkStartCol)
+
+
+
 
               # Format proportions table
               # For percent formatting, if 0, format as % with no decimals, else, format as % with 1 decimal
@@ -695,31 +817,44 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
                   # print(paste0(tmp_rowI_propTable, ",", tmp_colJ_propTable))
 
                   # addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_bold, rows = (tmp_crosswalkStartRow-1), cols = (tmp_crosswalkStartCol))
-                  # print(tmp_crosswalkTable[tmp_rowI,tmp_colJ])
-                  # print(tmp_crosswalkTable[tmp_rowI,tmp_colJ] == 0 | tmp_crosswalkTable[tmp_rowI,tmp_colJ] == 1)
+                  # print(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ])
+                  # print(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] == 0 | tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] == 1)
 
-                  if(tmp_crosswalkTable[tmp_rowI,tmp_colJ] == 0 | tmp_crosswalkTable[tmp_rowI,tmp_colJ] == 1)
+                  if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] == 0 | tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] == 1)
                   {
                     addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_pctZeroOne, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable)
+
+                    # Gray out 0% obs
+                    if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] == 0)
+                    {
+                      addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_grayText, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable, stack = TRUE)
+                    }
+
                   } else
                   {
                     addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_pct, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable)
                   }
 
+                  # Color text gray if zero obs present
+                  if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] == 0)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_grayText, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable)
+                  }
+
                   # Color tables with background spectrum white:green for [0,1] proportion
-                  if(tmp_crosswalkTable[tmp_rowI,tmp_colJ] < 0.2)
+                  if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] < 0.2)
                   {
                     addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_1, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
-                  } else if(tmp_crosswalkTable[tmp_rowI,tmp_colJ] < 0.4)
+                  } else if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] < 0.4)
                   {
                     addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_2, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
-                  } else if(tmp_crosswalkTable[tmp_rowI,tmp_colJ] < 0.6)
+                  } else if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] < 0.6)
                   {
                     addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_3, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
-                  } else if(tmp_crosswalkTable[tmp_rowI,tmp_colJ] < 0.8)
+                  } else if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] < 0.8)
                   {
                     addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_4, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
-                  } else if(tmp_crosswalkTable[tmp_rowI,tmp_colJ] <= 1)
+                  } else if(tmp_crosswalkTable_2_rowSums[tmp_rowI,tmp_colJ] <= 1)
                   {
                     addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_5, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
                   } else
@@ -729,17 +864,145 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
                 }
               }
 
+
+              # Format row totals
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_pctZeroOne, rows = c((tmp_crosswalkStartRow + 1):(tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1)), cols = (tmp_crosswalkStartCol + ncol(tmp_crosswalkTable_2_rowSums) + 1), gridExpand = TRUE)
+
+
               # Iterate row anchor for current solutions specified by [tmp_crosswalkSolution_1]
-              tmp_crosswalkStartCol <- tmp_crosswalkStartCol + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_2]])) + 3
+              tmp_crosswalkStartCol <- tmp_crosswalkStartCol + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_2]])) + 1 + 3 # Add 1 for totals column, 3 for spacing
+
+
+
+              # -----------------------------------------------------------
+              ## TABLE 3 - Column Percents --------------------------------
+
+              # Write cluster solution names
+              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_1], startRow = (tmp_crosswalkStartRow+1), startCol = (tmp_crosswalkStartCol-1)) # Cluster solution name for [tmp_crosswalkSolution_1]
+              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_2], startRow = (tmp_crosswalkStartRow-1), startCol = (tmp_crosswalkStartCol+1)) # Cluster solution name for [tmp_crosswalkSolution_2]
+
+              # Format cluster solution names
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_bold, rows = (tmp_crosswalkStartRow+1), cols = (tmp_crosswalkStartCol-1))
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_bold, rows = (tmp_crosswalkStartRow-1), cols = (tmp_crosswalkStartCol+1))
+
+              # print(paste0(clusterSolutions[tmp_crosswalkSolution_1], ",", clusterSolutions[tmp_crosswalkSolution_2]))
+
+
+              # Create proportions table of cluster crosswalk table
+              tmp_crosswalkTable_3_colSums <- proportions(
+                table(
+                  clusterData[,clusterSolutions[tmp_crosswalkSolution_1]]
+                  , clusterData[,clusterSolutions[tmp_crosswalkSolution_2]]
+                )
+                , margin = 2
+              )
+
+
+              # Create totals column for row sums
+              tmp_crosswalkTable_3_colSums_colTotals <- as.data.frame(matrix(colSums(tmp_crosswalkTable_3_colSums),1,))
+
+
+
+              # print(tmp_crosswalkTable_3_colSums)
+              # print(colSums(tmp_crosswalkTable_3_colSums))
+              # print(tmp_crosswalkTable_3_colSums_colTotals)
+
+
+              # Write crosswalk table for percents
+              writeData(tmp_wb, "Cluster Sizes", tmp_crosswalkTable_3_colSums, startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
+
+              # Write crosswalk column totals
+              writeData(tmp_wb, "Cluster Sizes", "Total", startRow = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), startCol = tmp_crosswalkStartCol)
+              writeData(tmp_wb, "Cluster Sizes", tmp_crosswalkTable_3_colSums_colTotals[1,], startRow = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), startCol = (tmp_crosswalkStartCol + 1))
+
+
+              # Format cluster names
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = c((tmp_crosswalkStartRow+1):(tmp_crosswalkStartRow+1+tmp_lengthCrosswalkSolution_1-1)), cols = tmp_crosswalkStartCol) # Row names
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = tmp_crosswalkStartRow, cols = c((tmp_crosswalkStartCol+1):(tmp_crosswalkStartCol+1+tmp_lengthCrosswalkSolution_2-1))) # Column names
+
+
+              # Write and format title for count crosswalk table
+              writeData(tmp_wb, "Cluster Sizes", "Cols (%)", startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_italicAndCenter, rows = tmp_crosswalkStartRow, cols = tmp_crosswalkStartCol)
+
+
+              # Format proportions table
+              # For percent formatting, if 0, format as % with no decimals, else, format as % with 1 decimal
+              # For background, color in 5 shades from white to green
+              for(tmp_rowI in 1:tmp_lengthCrosswalkSolution_1)
+              {
+                # Give adjustment within spreadsheet to start at table top-left corner
+                tmp_rowI_propTable <- tmp_rowI + tmp_crosswalkStartRow
+
+                for(tmp_colJ in 1:tmp_lengthCrosswalkSolution_2)
+                {
+                  # Give adjustment within spreadsheet to start at table top-left corner
+                  tmp_colJ_propTable <- tmp_colJ + tmp_crosswalkStartCol
+
+                  # print(paste0(tmp_rowI_propTable, ",", tmp_colJ_propTable))
+
+                  # addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_bold, rows = (tmp_crosswalkStartRow-1), cols = (tmp_crosswalkStartCol))
+                  # print(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ])
+                  # print(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] == 0 | tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] == 1)
+
+                  if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] == 0 | tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] == 1)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_pctZeroOne, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable)
+
+                    # Gray out 0% obs
+                    if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] == 0)
+                    {
+                      addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_grayText, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable, stack = TRUE)
+                    }
+
+                  } else
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_pct, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable)
+                  }
+
+                  # Color text gray if zero obs present
+                  if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] == 0)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_grayText, rows = tmp_rowI_countTable, cols = tmp_colJ_countTable)
+                  }
+
+                  # Color tables with background spectrum white:green for [0,1] proportion
+                  if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] < 0.2)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_1, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] < 0.4)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_2, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] < 0.6)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_3, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] < 0.8)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_4, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
+                  } else if(tmp_crosswalkTable_3_colSums[tmp_rowI,tmp_colJ] <= 1)
+                  {
+                    addStyle(tmp_wb, "Cluster Sizes", style = tmp_style_greenShade_5, rows = tmp_rowI_propTable, cols = tmp_colJ_propTable, stack = TRUE)
+                  } else
+                  {
+                    print(paste0("NOTE: Non-numeric value in 'Cluster Sizes' tab at row/col [", tmp_rowI_propTable, ",", tmp_colJ_propTable, "]"))
+                  }
+                }
+              }
+
+
+              # Format row totals
+              addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_pctZeroOne, rows = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), cols = c((tmp_crosswalkStartCol + 1):(tmp_crosswalkStartCol + ncol(tmp_crosswalkTable_3_colSums))), gridExpand = TRUE)
+
 
             } # End add-table if statement; add if [tmp_lengthCrosswalkSolution_1] != [tmp_lengthCrosswalkSolution_2]
 
           } # End loop across current [tmp_crosswalkSolution_2]
 
+
           # Reset [tmp_crosswalkStartCol] to 2 (Column 'B')
           tmp_crosswalkStartCol <- 2
           # Iterate row anchor for current solutions specified by [tmp_crosswalkSolution_1]
-          tmp_crosswalkStartRow <- tmp_crosswalkStartRow + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_1]])) + 4
+          tmp_crosswalkStartRow <- tmp_crosswalkStartRow + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_1]])) + 4 + 1 # Add 4 for, add 1 for the columns totals in the third table for each pair
 
         } # End loop across current [tmp_crosswalkSolution_1]
       } # ALL CROSSWALK TABLES ADDED #

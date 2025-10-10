@@ -50,6 +50,9 @@ library(fmsb) # For radar plots
 # Function to check if user-given colors can be used
 source("R/fcn_checkUserColors.R")
 
+# Function to convert a column number to an Excel column letter ID
+source("R/fcn_convertNumberToColumnLetter.R")
+
 # Function to find cluster fit metrics
 source("R/fcn_fitClusterMetrics.R")
 

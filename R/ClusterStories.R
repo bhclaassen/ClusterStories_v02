@@ -118,6 +118,8 @@ clusterStory <- describeClusters(
   #   )
   # )
   , outputPath = "/Users/benclaassen/Documents/_Workshop/_CodeUtilities/Statistics/ClusterStoriesPackage/Test output"
+  , includeRadarPlots = TRUE
+  , plotQuietly = TRUE
 )
 
 

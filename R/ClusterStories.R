@@ -50,6 +50,9 @@ library(fmsb) # For radar plots
 # Function to check if user-given colors can be used
 source("R/fcn_checkUserColors.R")
 
+# Function to add a border to a given set of cells
+source("R/fcn_addTableBorder.R")
+
 # Function to convert a column number to an Excel column letter ID
 source("R/fcn_convertNumberToColumnLetter.R")
 

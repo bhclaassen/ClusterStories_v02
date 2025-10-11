@@ -3,7 +3,7 @@
 # ClusterStories Function
 # MAIN - function to describe clusters, including calling above functions
 # BHC
-# Updated: 2025-10-06
+# Updated: 2025-10-10
 # -------------------------------------------------------------------------
 
 describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumns, exportOutput = TRUE, outputPath = "", exportDecimalPlaces = 3, exportPositiveNegativeSignificanceColors = c("#33F5B7", "#FCB099"), includeClusterFitMetrics = FALSE, clusterDistances = "", clusterFitMetrics = c("within.cluster.ss", "avg.silwidth", "ch", "wb.ratio"), clusterSolutionsToFitMetricsOn = "", includeClusterDescriptions = TRUE, includeDistributionPlots = TRUE, includeRadarPlots = FALSE, plotQuietly = FALSE)

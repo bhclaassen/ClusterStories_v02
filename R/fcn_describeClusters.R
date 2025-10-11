@@ -651,7 +651,6 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
 
           for(tmp_crosswalkSolution_2 in 1:length(clusterSolutions)) # Set second solution in pair
           {
-
             # tmp_crosswalkSolution_2 = 2 # DELETE
 
             if(tmp_crosswalkSolution_1 != tmp_crosswalkSolution_2) # Ignore pair if solutions match
@@ -699,6 +698,9 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
               # Format text for 'totals'
               addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), cols = tmp_crosswalkStartCol)
               addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_boldAndCenter, rows = tmp_crosswalkStartRow, cols = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2 + 1))
+              # Format borders for 'totals'
+              addTableBorder(tmp_wb, "Cluster Sizes", tmp_table_startRow = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), tmp_table_endRow = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), tmp_table_startCol = tmp_crosswalkStartCol, tmp_table_endCol = tmp_crosswalkStartCol)
+              addTableBorder(tmp_wb, "Cluster Sizes", tmp_table_startRow = tmp_crosswalkStartRow, tmp_table_endRow = tmp_crosswalkStartRow, tmp_table_startCol = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2 + 1), tmp_table_endCol = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2 + 1))
 
 
 
@@ -798,7 +800,26 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
               rm(tmp_rowI_countTable, tmp_colJ_countTable)
 
 
-              # Format totals row/col
+              # Format row totals borders
+              addTableBorder(tmp_wb, "Cluster Sizes"
+                , tmp_table_startRow = (tmp_crosswalkStartRow + 1)
+                , tmp_table_endRow   = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1)
+                , tmp_table_startCol = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2 + 1)
+                , tmp_table_endCol   = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2 + 1)
+              )
+              # Format column totals borders
+              addTableBorder(tmp_wb, "Cluster Sizes"
+                , tmp_table_startRow = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1)
+                , tmp_table_endRow   = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1)
+                , tmp_table_startCol = (tmp_crosswalkStartCol + 1)
+                , tmp_table_endCol   = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2)
+              )
+
+
+              # addTableBorder(tmp_wb, "Cluster Sizes", tmp_table_startRow = tmp_crosswalkStartRow, tmp_table_endRow = tmp_crosswalkStartRow, tmp_table_startCol = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2 + 1), tmp_table_endCol = (tmp_crosswalkStartCol + tmp_lengthCrosswalkSolution_2 + 1))
+              # addTableBorder(tmp_wb, "Cluster Sizes", tmp_table_startRow = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), tmp_table_endRow = (tmp_crosswalkStartRow + tmp_lengthCrosswalkSolution_1 + 1), tmp_table_startCol = tmp_crosswalkStartCol, tmp_table_endCol = tmp_crosswalkStartCol)
+
+
 
               # Iterate row anchor for current solutions specified by [tmp_crosswalkSolution_1]
               tmp_crosswalkStartCol <- tmp_crosswalkStartCol + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_2]])) + 3 + 1 # Add 3 for spacing, and 1 for the row sums

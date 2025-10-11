@@ -9,6 +9,15 @@
 # Function to add a border to a given set of cells
 addTableBorder <- function(tmp_table_workbook, tmp_table_sheet, tmp_table_startRow, tmp_table_endRow, tmp_table_startCol, tmp_table_endCol)
 {
+
+  # addTableBorder(,
+  #   , tmp_table_startRow =
+  #   , tmp_table_endRow   =
+  #   , tmp_table_startCol =
+  #   , tmp_table_endCol   =
+  # )
+
+
   # tmp_table_workbook <- tmp_wb # DELETE
   # tmp_table_sheet <- "Cluster Sizes" # DELETE
   # tmp_table_startRow <- 5 # DELETE

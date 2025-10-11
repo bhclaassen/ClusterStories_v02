@@ -1647,6 +1647,7 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
   # tmp_clusterInfoObjectsCheck <- sapply(tmp_clusterInfoOutputObjects, exists)
   # print(tmp_clusterInfoObjectsCheck)
 
+
   # Start returned info with a summary
   tmp_clusterInfoOutput <- list(
     list(

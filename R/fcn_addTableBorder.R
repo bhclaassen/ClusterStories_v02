@@ -7,7 +7,7 @@
 # -------------------------------------------------------------------------
 
 # Function to add a border to a given set of cells
-addTableBorder <- function(tmp_table_workbook, tmp_table_sheet, tmp_table_startRow, tmp_table_endRow, tmp_table_startCol, tmp_table_endCol)
+addTableBorder <- function(tmp_table_workbook, tmp_table_sheet, tmp_table_startRow, tmp_table_endRow, tmp_table_startCol, tmp_table_endCol, runQuietly = TRUE)
 {
 
   # addTableBorder(,
@@ -52,25 +52,29 @@ addTableBorder <- function(tmp_table_workbook, tmp_table_sheet, tmp_table_startR
 
 
   # Set top border of table
-  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_top, rows = tmp_table_startRow, cols = c(tmp_table_startCol, tmp_table_endCol), gridExpand = TRUE, stack = TRUE)
+  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_top, rows = tmp_table_startRow, cols = c(tmp_table_startCol:tmp_table_endCol), gridExpand = TRUE, stack = TRUE)
   # Set right border of table
-  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_right, rows = c(tmp_table_startRow, tmp_table_endRow), cols = tmp_table_endCol, gridExpand = TRUE, stack = TRUE)
+  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_right, rows = c(tmp_table_startRow:tmp_table_endRow), cols = tmp_table_endCol, gridExpand = TRUE, stack = TRUE)
   # Set bottom border of table
-  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_bottom, rows = tmp_table_endRow, cols = c(tmp_table_startCol, tmp_table_endCol), gridExpand = TRUE, stack = TRUE)
+  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_bottom, rows = tmp_table_endRow, cols = c(tmp_table_startCol:tmp_table_endCol), gridExpand = TRUE, stack = TRUE)
   # Set left border of table
-  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_left, rows = c(tmp_table_startRow, tmp_table_endRow), cols = tmp_table_startCol, gridExpand = TRUE, stack = TRUE)
+  addStyle(tmp_table_workbook, tmp_table_sheet, style=tmp_style_tableBorder_left, rows = c(tmp_table_startRow:tmp_table_endRow), cols = tmp_table_startCol, gridExpand = TRUE, stack = TRUE)
 
 
-  print(
-    paste0(
-      "Border applied to '"
-      , tmp_table_sheet
-      ,"' sheet for cells "
-      , convertNumberToColumnLetter(tmp_table_startCol)
-      , tmp_table_startRow
-      ," to "
-      , convertNumberToColumnLetter(tmp_table_endCol)
-      , tmp_table_endRow
+  if(!runQuietly)
+  {
+    print(
+      paste0(
+        "Border applied to '"
+        , tmp_table_sheet
+        ,"' sheet for cells "
+        , convertNumberToColumnLetter(tmp_table_startCol)
+        , tmp_table_startRow
+        ," to "
+        , convertNumberToColumnLetter(tmp_table_endCol)
+        , tmp_table_endRow
+      )
     )
-  )
+  }
+
 }

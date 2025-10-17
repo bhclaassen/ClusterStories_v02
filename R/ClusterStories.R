@@ -124,7 +124,8 @@ clusterStory <- describeClusters(
 
 
 # Examine a single observation --------------------------------------------
-clusterStory
+# clusterStory
+
 # Examine multiple observations -------------------------------------------
 
 # Compare a pair of cluster IDs -------------------------------------------

@@ -3,7 +3,7 @@
 # ClusterStories Function
 # MAIN - function to describe clusters, including calling above functions
 # BHC
-# Updated: 2025-10-10
+# Updated: 2025-10-16
 # -------------------------------------------------------------------------
 
 describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumns, exportOutput = TRUE, outputPath = "", exportDecimalPlaces = 3, exportPositiveNegativeSignificanceColors = c("#33F5B7", "#FCB099"), includeClusterFitMetrics = FALSE, clusterDistances = "", clusterFitMetrics = c("within.cluster.ss", "avg.silwidth", "ch", "wb.ratio"), clusterSolutionsToFitMetricsOn = "", includeClusterDescriptions = TRUE, includeDistributionPlots = TRUE, includeRadarPlots = FALSE, plotQuietly = FALSE)
@@ -629,7 +629,7 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
         tmp_crosswalkStartCol <- 2
 
         # Write cross-walk tables header
-        writeData(tmp_wb, "Cluster Sizes", "Cluster ID Cross-walks", startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
+        writeData(tmp_wb, "Cluster Sizes", "Cluster ID Crosswalk Tables", startRow = tmp_crosswalkStartRow, startCol = tmp_crosswalkStartCol)
         addStyle(tmp_wb, "Cluster Sizes", style=tmp_style_header, rows = tmp_crosswalkStartRow, cols = tmp_crosswalkStartCol)
 
 
@@ -662,7 +662,9 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
               # -----------------------------------------------------------
               ## TABLE 1 - Counts -----------------------------------------
 
+
               # Write cluster solution names
+              writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_1], startRow = (tmp_crosswalkStartRow+1), startCol = (tmp_crosswalkStartCol-1)) # Cluster solution name for [tmp_crosswalkSolution_1]
               writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_1], startRow = (tmp_crosswalkStartRow+1), startCol = (tmp_crosswalkStartCol-1)) # Cluster solution name for [tmp_crosswalkSolution_1]
               writeData(tmp_wb, "Cluster Sizes", clusterSolutions[tmp_crosswalkSolution_2], startRow = (tmp_crosswalkStartRow-1), startCol = (tmp_crosswalkStartCol+1)) # Cluster solution name for [tmp_crosswalkSolution_2]
 
@@ -1648,7 +1650,10 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
   # print(tmp_clusterInfoObjectsCheck)
 
 
+# -------------------------------------------------------------------------
+
   # Start returned info with a summary
+  # tmp_clusterInfoOutput <- new.env()
   tmp_clusterInfoOutput <- list(
     list(
       "[[1]] - Key"
@@ -1670,6 +1675,32 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
     , ""
     , ""
   )
+
+# -------------------------------------------------------------------------
+
+
+  # # Start returned info with a summary
+  # tmp_clusterInfoOutput <- list(
+  #   list(
+  #     "[[1]] - Key"
+  #     , "[[2]] - Summary"
+  #     , "[[3]] - Cluster data"
+  #     , "[[4]] - Cluster descriptions (if calculated)"
+  #     , "[[5]] - Cluster fit metrics (if calculated)"
+  #   )
+  #   , list(
+  #     c("Unique ID field: ", uniqueID)
+  #     , c("Number of cluster solutions: ", length(clusterSolutions))
+  #     , c("Cluster solution(s): ", clusterSolutions)
+  #     , c("Data column(s): ", dataColumns)
+  #     , c("Descriptions included: ", FALSE)
+  #     , c("Metrics included: ", FALSE)
+  #   )
+  #
+  #   , clusterData
+  #   , ""
+  #   , ""
+  # )
 
   # Add descriptions if included
   if(includeClusterDescriptions)

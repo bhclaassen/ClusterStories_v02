@@ -9,6 +9,11 @@ output: html_document
 knitr::opts_chunk$set(echo = TRUE)
 ```
 
+
+```{r r_libraries, include=FALSE}
+require(tidyverse)
+```
+
 <br>
 **ClusterStories** provides in-depth comparisons for any set of clusters or groupings in a data set. These comparisons are exported to an analysis-ready Excel file and include:
 
@@ -25,8 +30,7 @@ To see how you can start with this package and tell your own cluster stories, we
 Included in the **ClusterStories** package is a data set looking at neighborhoods in the New York City Boroughs. To start, install the package from GitHub. Note, you will need the **devtools** package to install a package from GitHub.
 
 ```{r, echo = T, include=F}
-setwd("/Users/benclaassen/Documents/_Workshop/_Code Utilities/Statistics/MultivariateDescriptionsPackage/Example Data/NYC Boroughs Example/Data_Cleaned")
-load(file = "NewYorkCityBoroughs.Rda")
+load("~/Documents/_Workshop/_CodeUtilities/Statistics/ClusterStoriesPackage/ClusterStories/Data/NewYorkCityBoroughsData_withClusters.Rda")
 ```
 
 ```{r}
@@ -36,7 +40,31 @@ load(file = "NewYorkCityBoroughs.Rda")
 # devtools::install_github("bhclaassen/ClusterStories")
 # library(ClusterStories)
 
-head(NewYorkCityBoroughs)
+# library(tidyverse)
+
+head(
+  NewYorkCityBoroughs %>% 
+    select(
+      CensusBlockGroup
+      ,BoroughName
+      ,PopulationDensity
+      ,DroveToWork_percent
+      ,BachelorsDegreeOrHigher_percent
+      ,MarriedHouseholds_percent
+      ,MedianAge
+      ,MedianHouseholdIncome
+      ,HouseholdsInPoverty_percent
+      ,FamilyHouseholdsInPoverty_percent
+      ,RepublicanVoters_percent
+      ,DemocraticVoters_percent
+      ,OtherVoters_percent
+      ,`ExampleClusteringID_k=3`
+      ,`ExampleClusteringID_k=4`
+      ,`ExampleClusteringID_k=5`
+      ,`ExampleClusteringID_k=6`
+      ,`ExampleClusteringID_k=7`
+    )
+  )
 ```
 
 
@@ -304,13 +332,26 @@ This clustering was done using hierarchical clustering on [standardized data](#s
 <br>
 
 ### Standardized Data
-```{r, echo = T, include=F}
-setwd("/Users/benclaassen/Documents/_Workshop/_Code Utilities/Statistics/MultivariateDescriptionsPackage/Example Data/NYC Boroughs Example/Data_Cleaned")
-load(file = "NewYorkCityBoroughs_standardized.Rda")
-```
 
 The data below was standardized using the 'scale()' function. This changes each numerical variable to have a mean of 0 and a standard deviation of 1. This data is used for clustering and for calculating cluster fit metrics.
 
 ```{r}
-head(NewYorkCityBoroughs_Standardized)
+head(
+  NewYorkCityBoroughs %>% 
+    select(
+      CensusBlockGroup
+      ,BoroughName
+      ,populationDensity_std
+      ,droveToWork_std
+      ,education_BachelorsPlus_std
+      ,marriedHouseholds_std
+      ,medianAge_std
+      ,medianHouseholdIncome_std
+      ,householdsinPoverty_std
+      ,familyHouseholdsinPoverty_std
+      ,voteShare_Rep_std
+      ,voteShare_Dem_std
+      ,voteShare_Other_std
+    )
+  )
 ```

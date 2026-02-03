@@ -1290,7 +1290,7 @@ describeClusters <- function(clusterData, uniqueID, clusterSolutions, dataColumn
               # Reset [tmp_crosswalkStartCol] to 2 (Column 'B')
               tmp_crosswalkStartCol <- 3
               # Iterate row anchor for current solutions specified by [tmp_crosswalkSolution_1]
-              tmp_crosswalkStartRow <- tmp_crosswalkStartRow + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_1]])) + 4 + 1 # Add 4 for, add 1 for the columns totals in the first and third table for each pair of solutions
+              tmp_crosswalkStartRow <- tmp_crosswalkStartRow + length(unique(clusterData[, clusterSolutions[tmp_crosswalkSolution_1]])) + 5 + 1 # Add 4 for, add 1 for the columns totals in the first and third table for each pair of solutions
 
             } # End add-table if statement; add if [tmp_lengthCrosswalkSolution_1] != [tmp_lengthCrosswalkSolution_2]
 
